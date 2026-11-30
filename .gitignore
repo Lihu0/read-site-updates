@@ -10,7 +10,6 @@ wheels/
 .venv
 
 # Tooling
-
 .ruff_cache/
 
 # Environment variables
