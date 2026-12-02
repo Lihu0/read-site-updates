@@ -11,7 +11,11 @@ uv run -m read_site_updates
 Build the program with Nuitka:
 
 ```bash
-uv run nuitka --standalone --output-dir=dist src/read_site_updates
+uv run nuitka \
+--mode=standalone \
+--python-flag=-m \
+--output-dir=dist \
+src/read_site_updates
 ```
 
 Then, execute the generated executable.
