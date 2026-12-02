@@ -15,7 +15,7 @@ SMTP_PORT = 465
 
 
 def send_mail(subject: str, body: str) -> None:
-    if not all([SENDER_EMAIL, EMAIL_PASSWORD, RECIPIENT_EMAIL]):
+    if None in (SENDER_EMAIL, EMAIL_PASSWORD, RECIPIENT_EMAIL):
         raise ValueError("Missing email configuration in .env")
 
     msg = EmailMessage()
