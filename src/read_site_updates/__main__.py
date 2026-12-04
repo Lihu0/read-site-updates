@@ -1,14 +1,14 @@
-from .mailer import send_mail
+import asyncio
+
+from .scraper import scrape_site
+from .handlers import URL_HANDLERS
+
+
+async def main() -> None:
+    url = "https://quotes.toscrape.com/js/"
+    result = await scrape_site(url, URL_HANDLERS[url])
+    print(result)
+
 
 if __name__ == "__main__":
-    send_mail(
-        subject="Hello!",
-        body="""
-        <html>
-            <body>
-                <h1 style="color: blue;">Hello!</h1>
-                <p>This is an <strong>HTML email</strong>.</p>
-            </body>
-        </html>
-        """,
-    )
+    asyncio.run(main())
