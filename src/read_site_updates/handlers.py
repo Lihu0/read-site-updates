@@ -2,7 +2,7 @@ from collections.abc import Awaitable, Callable
 
 from playwright.async_api import Page
 
-Handler = Callable[[Page], Awaitable[dict]]
+type Handler = Callable[[Page], Awaitable[dict]]
 
 
 async def handle_quotes(page: Page) -> dict:
