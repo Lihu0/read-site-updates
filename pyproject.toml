@@ -15,6 +15,6 @@ build-backend = "uv_build"
 
 [dependency-groups]
 dev = [
-    "nuitka>=4.4",
+    "nuitka>=4.4.1",
     "ruff>=0.17.6",
 ]
