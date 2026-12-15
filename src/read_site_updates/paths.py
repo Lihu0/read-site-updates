@@ -1,7 +1,6 @@
 import sys
 from pathlib import Path
 
-
 if "__compiled__" in globals():
     BASE_DIR = (
         Path(sys.argv[0]).resolve().parent
