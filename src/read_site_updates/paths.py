@@ -8,4 +8,4 @@ if "__compiled__" in globals():
 else:
     BASE_DIR = Path.cwd()
 
-PYTHON_DIR = Path(__file__).resolve().parent  # Directory of the current Python file
+PYTHON_DIR = Path(__file__).resolve().parent
