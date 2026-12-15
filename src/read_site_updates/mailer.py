@@ -4,7 +4,9 @@ from email.message import EmailMessage
 
 from dotenv import load_dotenv
 
-load_dotenv()
+from .paths import BASE_DIR
+
+load_dotenv(BASE_DIR / ".env")
 
 SENDER_EMAIL = os.getenv("SENDER_EMAIL")
 EMAIL_PASSWORD = os.getenv("EMAIL_PASSWORD")

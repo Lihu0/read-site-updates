@@ -1,15 +1,10 @@
 import json
-import sys
-from pathlib import Path
 
 from deepdiff import DeepDiff
 
-if "__compiled__" in globals():
-    BASE_DIR = Path(sys.argv[0]).resolve().parent
-else:
-    BASE_DIR = Path.cwd()
+from .paths import BASE_DIR
 
-STATE_FILE = BASE_DIR / Path("data.json")
+STATE_FILE = BASE_DIR / "data.json"
 
 
 def diff_and_save(new_data: dict) -> dict:
