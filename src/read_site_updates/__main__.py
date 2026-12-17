@@ -6,7 +6,7 @@ from premailer import transform
 
 from .handlers import URL_HANDLERS
 from .mailer import send_mail
-from .paths import PYTHON_DIR
+from .paths import PACKAGE_DIR
 from .results import diff_and_save
 from .scraper import scrape_many
 
