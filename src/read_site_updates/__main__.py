@@ -28,7 +28,7 @@ if __name__ == "__main__":
     current_data = asyncio.run(scrape_registered_sites())
     diff = diff_and_save(current_data)
 
-    env = Environment(loader=FileSystemLoader(PYTHON_DIR / "templates"))
+    env = Environment(loader=FileSystemLoader(PACKAGE_DIR / "templates"))
     template = env.get_template("email_site_update.html")
 
     raw_html = template.render(diff=diff)

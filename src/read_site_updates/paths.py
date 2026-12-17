@@ -8,4 +8,4 @@ if "__compiled__" in globals():
 else:
     BASE_DIR = Path.cwd()
 
-PYTHON_DIR = Path(__file__).resolve().parent
+PACKAGE_DIR = Path(__file__).resolve().parent
