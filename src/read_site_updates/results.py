@@ -1,22 +1,42 @@
+import hashlib
 import json
+from pathlib import Path
 
 from deepdiff import DeepDiff
 
 from .paths import BASE_DIR
 
-STATE_FILE = BASE_DIR / "data.json"
+DATA_DIR = BASE_DIR / "data"
 
 
-def diff_and_save(new_data: dict) -> dict:
-    try:
-        old_data = json.loads(STATE_FILE.read_text(encoding="utf-8"))
-    except FileNotFoundError:
-        STATE_FILE.write_text(json.dumps(new_data, indent=2), encoding="utf-8")
-        return {}
+def state_file_for_url(url: str) -> Path:
+    url_hash = hashlib.sha256(url.encode("utf-8")).hexdigest()
+    return DATA_DIR / f"{url_hash}.json"
 
-    diff = DeepDiff(old_data, new_data, ignore_order=True)
 
-    if diff:
-        STATE_FILE.write_text(json.dumps(new_data, indent=2), encoding="utf-8")
+def diff_and_save(new_data: dict[str, dict]) -> dict[str, dict]:
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    result: dict[str, dict] = {}
 
-    return diff.to_dict()
+    for url, new_url_data in new_data.items():
+        state_file = state_file_for_url(url)
+
+        try:
+            old_url_data = json.loads(state_file.read_text(encoding="utf-8"))
+        except FileNotFoundError:
+            state_file.write_text(
+                json.dumps(new_url_data, indent=2),
+                encoding="utf-8",
+            )
+            continue
+
+        diff = DeepDiff(old_url_data, new_url_data, ignore_order=True)
+
+        if diff:
+            state_file.write_text(
+                json.dumps(new_url_data, indent=2),
+                encoding="utf-8",
+            )
+            result[url] = diff.to_dict()
+
+    return result

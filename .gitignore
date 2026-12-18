@@ -18,4 +18,4 @@ wheels/
 !.env.example
 
 # Scraping data
-data.json
+data/
