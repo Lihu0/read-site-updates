@@ -30,13 +30,19 @@ def diff_and_save(new_data: dict[str, dict]) -> dict[str, dict]:
             )
             continue
 
-        diff = DeepDiff(old_url_data, new_url_data, ignore_order=True)
+        diff = DeepDiff(
+            old_url_data,
+            new_url_data,
+            view="tree",
+            verbose_level=2,
+            ignore_order=True,
+        )
 
         if diff:
             state_file.write_text(
                 json.dumps(new_url_data, indent=2),
                 encoding="utf-8",
             )
-            result[url] = diff.to_dict()
+            result[url] = diff
 
     return result
