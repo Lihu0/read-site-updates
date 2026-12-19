@@ -1,6 +1,6 @@
 import asyncio
 
-from jinja2 import Environment, FileSystemLoader
+from jinja2 import Environment, FileSystemLoader, select_autoescape
 from playwright.async_api import async_playwright
 from premailer import transform
 
@@ -28,7 +28,10 @@ if __name__ == "__main__":
     current_data = asyncio.run(scrape_registered_sites())
     diff = diff_and_save(current_data)
 
-    env = Environment(loader=FileSystemLoader(PACKAGE_DIR / "templates"))
+    env = Environment(
+        loader=FileSystemLoader(PACKAGE_DIR / "templates"),
+        autoescape=select_autoescape(),
+    )
     template = env.get_template("email_site_update.html")
 
     raw_html = template.render(diff=diff)
