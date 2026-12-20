@@ -9,7 +9,7 @@ from .paths import BASE_DIR
 DATA_DIR = BASE_DIR / "data"
 
 
-def state_file_for_url(url: str) -> Path:
+def _state_file_for_url(url: str) -> Path:
     url_hash = hashlib.sha256(url.encode("utf-8")).hexdigest()
     return DATA_DIR / f"{url_hash}.json"
 
@@ -18,7 +18,7 @@ def diff_data(new_data: dict[str, dict]) -> dict[str, dict]:
     result = {}
 
     for url, new_url_data in new_data.items():
-        state_file = state_file_for_url(url)
+        state_file = _state_file_for_url(url)
 
         try:
             old_url_data = json.loads(state_file.read_text(encoding="utf-8"))
@@ -43,7 +43,7 @@ def save_data(new_data: dict[str, dict]) -> None:
     DATA_DIR.mkdir(parents=True, exist_ok=True)
 
     for url, url_data in new_data.items():
-        state_file = state_file_for_url(url)
+        state_file = _state_file_for_url(url)
 
         state_file.write_text(
             json.dumps(url_data, indent=2),
