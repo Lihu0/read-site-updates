@@ -30,6 +30,7 @@ if __name__ == "__main__":
     diff = diff_data(current_data)
 
     if not diff:
+        save_data(current_data)
         sys.exit(0)
 
     env = Environment(
