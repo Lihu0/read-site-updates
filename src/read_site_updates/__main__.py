@@ -1,8 +1,8 @@
 import asyncio
 
+import css_inline
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 from playwright.async_api import async_playwright
-from premailer import transform
 
 from .handlers import URL_HANDLERS
 from .mailer import send_mail
@@ -32,9 +32,17 @@ if __name__ == "__main__":
         loader=FileSystemLoader(PACKAGE_DIR / "templates"),
         autoescape=select_autoescape(),
     )
+    inliner = css_inline.CSSInliner(
+        resolve_css_variables=True,
+        keep_classes=False,
+        apply_width_attributes=True,
+        apply_height_attributes=True,
+        minify_css=True,
+    )
+
     template = env.get_template("email_site_update.html")
 
     raw_html = template.render(diff=diff)
-    email_html = transform(raw_html)
+    email_html = inliner.inline(raw_html)
 
     send_mail(subject="Updates Detected", body=email_html)
