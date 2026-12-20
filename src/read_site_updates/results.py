@@ -22,7 +22,7 @@ def diff_data(new_data: dict[str, dict]) -> dict[str, dict]:
 
         try:
             old_url_data = json.loads(state_file.read_text(encoding="utf-8"))
-        except FileNotFoundError:
+        except (json.JSONDecodeError, FileNotFoundError):
             continue
 
         diff = DeepDiff(
