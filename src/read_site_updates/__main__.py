@@ -1,4 +1,5 @@
 import asyncio
+import sys
 
 import css_inline
 from jinja2 import Environment, FileSystemLoader, select_autoescape
@@ -27,6 +28,9 @@ async def scrape_registered_sites() -> dict[str, dict]:
 if __name__ == "__main__":
     current_data = asyncio.run(scrape_registered_sites())
     diff = diff_data(current_data)
+
+    if not diff:
+        sys.exit(0)
 
     env = Environment(
         loader=FileSystemLoader(PACKAGE_DIR / "templates"),
