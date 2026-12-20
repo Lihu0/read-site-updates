@@ -7,7 +7,7 @@ from playwright.async_api import async_playwright
 from .handlers import URL_HANDLERS
 from .mailer import send_mail
 from .paths import PACKAGE_DIR
-from .results import diff_and_save
+from .results import diff_data, save_data
 from .scraper import scrape_many
 
 
@@ -26,7 +26,7 @@ async def scrape_registered_sites() -> dict[str, dict]:
 
 if __name__ == "__main__":
     current_data = asyncio.run(scrape_registered_sites())
-    diff = diff_and_save(current_data)
+    diff = diff_data(current_data)
 
     env = Environment(
         loader=FileSystemLoader(PACKAGE_DIR / "templates"),
@@ -41,8 +41,8 @@ if __name__ == "__main__":
     )
 
     template = env.get_template("email_site_update.html")
-
     raw_html = template.render(diff=diff)
     email_html = inliner.inline(raw_html)
 
     send_mail(subject="Updates Detected", body=email_html)
+    save_data(current_data)

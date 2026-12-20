@@ -14,9 +14,8 @@ def state_file_for_url(url: str) -> Path:
     return DATA_DIR / f"{url_hash}.json"
 
 
-def diff_and_save(new_data: dict[str, dict]) -> dict[str, dict]:
-    DATA_DIR.mkdir(parents=True, exist_ok=True)
-    result: dict[str, dict] = {}
+def diff_data(new_data: dict[str, dict]) -> dict[str, dict]:
+    result = {}
 
     for url, new_url_data in new_data.items():
         state_file = state_file_for_url(url)
@@ -24,10 +23,6 @@ def diff_and_save(new_data: dict[str, dict]) -> dict[str, dict]:
         try:
             old_url_data = json.loads(state_file.read_text(encoding="utf-8"))
         except FileNotFoundError:
-            state_file.write_text(
-                json.dumps(new_url_data, indent=2),
-                encoding="utf-8",
-            )
             continue
 
         diff = DeepDiff(
@@ -39,10 +34,18 @@ def diff_and_save(new_data: dict[str, dict]) -> dict[str, dict]:
         )
 
         if diff:
-            state_file.write_text(
-                json.dumps(new_url_data, indent=2),
-                encoding="utf-8",
-            )
             result[url] = diff
 
     return result
+
+
+def save_data(new_data: dict[str, dict]) -> None:
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+
+    for url, url_data in new_data.items():
+        state_file = state_file_for_url(url)
+
+        state_file.write_text(
+            json.dumps(url_data, indent=2),
+            encoding="utf-8",
+        )
