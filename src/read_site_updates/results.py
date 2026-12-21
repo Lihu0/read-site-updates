@@ -14,7 +14,7 @@ def _state_file_for_url(url: str) -> Path:
     return DATA_DIR / f"{url_hash}.json"
 
 
-def diff_data(new_data: dict[str, dict]) -> dict[str, dict]:
+def diff_data(new_data: dict[str, dict]) -> dict[str, DeepDiff]:
     result = {}
 
     for url, new_url_data in new_data.items():
@@ -22,7 +22,7 @@ def diff_data(new_data: dict[str, dict]) -> dict[str, dict]:
 
         try:
             old_url_data = json.loads(state_file.read_text(encoding="utf-8"))
-        except (json.JSONDecodeError, FileNotFoundError):
+        except json.JSONDecodeError, FileNotFoundError:
             continue
 
         diff = DeepDiff(
