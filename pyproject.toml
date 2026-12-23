@@ -3,7 +3,7 @@ name = "read-site-updates"
 version = "0.1.0"
 description = "A Python script that monitors websites and sends email notifications whenever they are updated."
 readme = "README.md"
-requires-python = ">=3.14"
+requires-python = ">=3.12"
 dependencies = [
     "css-inline>=0.28.0",
     "deepdiff>=9.2.1",

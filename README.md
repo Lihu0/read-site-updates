@@ -5,7 +5,7 @@ A Python script that monitors websites and sends email notifications whenever th
 ## Prerequisites
 
 - [uv](https://astral.sh) installed
-- Python 3.14 or newer installed (will be installed by `uv`)
+- Python 3.12 or newer installed (will be installed by `uv`)
 - An email account (with an app password for Gmail)
 
 ## Installation
