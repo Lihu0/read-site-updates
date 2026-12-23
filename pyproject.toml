@@ -20,5 +20,18 @@ build-backend = "uv_build"
 dev = [
     "nuitka>=4.4.2",
     "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
     "ruff>=0.17.6",
 ]
+
+[tool.pytest]
+addopts = ["-ra", "--import-mode=importlib"]
+testpaths = ["tests"]
+pythonpath = ["src"]
+strict = true
+markers = [
+    "slow: marks tests as slow"
+]
+
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
