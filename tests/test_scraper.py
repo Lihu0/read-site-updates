@@ -37,6 +37,7 @@ async def test_scrape_site_success(mock_browser):
     mock_page.content.assert_awaited_once()
     mock_page.close.assert_awaited_once()
 
+
 @pytest.mark.asyncio
 async def test_scrape_many_success(mock_browser):
     mock_page = AsyncMock()
@@ -79,6 +80,7 @@ async def test_scrape_many_rejects_invalid_concurrency(
 
     mock_browser.new_page.assert_not_called()
 
+
 @pytest.mark.asyncio
 async def test_scrape_many_respects_concurrency_limit(mock_browser):
     concurrency = 2
@@ -97,10 +99,7 @@ async def test_scrape_many_respects_concurrency_limit(mock_browser):
         finally:
             active -= 1
 
-    handlers = {
-        f"https://example{i}.com": _test_handler
-        for i in range(6)
-    }
+    handlers = {f"https://example{i}.com": _test_handler for i in range(6)}
 
     original = scraper.scrape_site
     scraper.scrape_site = _fake_scrape_site
