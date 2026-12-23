@@ -34,17 +34,19 @@ def test_send_mail_requires_complete_configuration(
         mailer.send_mail("Test subject", "Test body")
 
 
-def test_send_mail_sends_correct_email(mock_smtp_ssl):
+def test_send_mail_sends_correct_email(mock_smtp_ssl, monkeypatch):
     _, mock_server = mock_smtp_ssl
 
-    monkeypatch = pytest.MonkeyPatch()
     monkeypatch.setattr(mailer, "SENDER_EMAIL", "sender@example.com")
     monkeypatch.setattr(mailer, "EMAIL_PASSWORD", "example_password")
     monkeypatch.setattr(mailer, "RECIPIENT_EMAIL", "recipient@example.com")
 
     mailer.send_mail("Test subject", "<h1>Test body</h1>")
 
+    mock_server.send_message.assert_called_once()
+
     message = mock_server.send_message.call_args.args[0]
+
     assert message["From"] == "sender@example.com"
     assert message["To"] == "recipient@example.com"
     assert message["Subject"] == "Test subject"
@@ -53,4 +55,5 @@ def test_send_mail_sends_correct_email(mock_smtp_ssl):
     html_part = next(
         part for part in message.walk() if part.get_content_type() == "text/html"
     )
+
     assert html_part.get_content().strip() == "<h1>Test body</h1>"
