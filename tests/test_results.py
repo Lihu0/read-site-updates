@@ -1,7 +1,6 @@
 import hashlib
 import json
 
-import pytest
 from deepdiff import DeepDiff
 
 from read_site_updates import results
@@ -70,6 +69,7 @@ def test_diff_data_skips_invalid_json(tmp_path, monkeypatch):
     diff = results.diff_data({url: new_data})
 
     assert url not in diff
+
 
 def test_save_data_creates_files(tmp_path, monkeypatch):
     monkeypatch.setattr(results, "DATA_DIR", tmp_path)
