@@ -1,7 +1,7 @@
 [project]
 name = "read-site-updates"
 version = "0.1.0"
-description = "Add your description here"
+description = "A Python script that monitors websites and sends email notifications whenever they are updated."
 readme = "README.md"
 requires-python = ">=3.14"
 dependencies = [
