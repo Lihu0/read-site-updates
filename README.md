@@ -82,6 +82,7 @@ uv run python -m nuitka `
     --playwright-include-browser=chromium_headless_shell-1259 `
     --include-data-dir="src\read_site_updates\templates=read_site_updates\templates" `
     --python-flag=-m `
+    --windows-console-mode=disable `
     --output-dir=dist `
     "src\read_site_updates"
 ```
