@@ -2,44 +2,44 @@
 
 A Python script that monitors websites and sends email notifications whenever they are updated.
 
-## Prerequisites
+## Getting Started
+
+### Prerequisites
 
 - [uv](https://astral.sh) installed
 - Python 3.12 or newer installed (will be installed by `uv`)
 - An email account (with an app password for Gmail)
 
-## Installation
+### 1. Clone the repository
+```bash
+git clone https://github.com/Lihu0/read-site-updates.git
+cd read-site-updates
+```
 
-1. **Clone the repository**:
-    ```bash
-    git clone https://github.com/Lihu0/read-site-updates.git
-    cd read-site-updates
-    ```
+### 2. Install dependencies
+```bash
+uv sync
+```
 
-2. **Install dependencies**:
-    ```bash
-    uv sync
-    ```
+### 3. Install Playwright
+```bash
+uv run playwright install chromium
+```
 
-3. **Configure `.env`**: \
-    Set the sender, Gmail app password, and recipient:
-    ```dotenv
-    SENDER_EMAIL=sender@example.com
-    EMAIL_PASSWORD="abcd efgh ijkl mnop"
-    RECIPIENT_EMAIL=recipient@example.com
-    ```
+### 4. Configure `.env`
+Set the sender, Gmail app password, and recipient:
+```dotenv
+SENDER_EMAIL=sender@example.com
+EMAIL_PASSWORD="abcd efgh ijkl mnop"
+RECIPIENT_EMAIL=recipient@example.com
+```
 
-4. **Create site handlers**: \
-    Add your custom site handlers with the structure in [`handlers.py`](src/read_site_updates/handlers.py).
-
-5. **Install Playwright**:
-    ```bash
-    uv run playwright install chromium
-    ```
+### 5. Create site handlers
+Add your custom site handlers with the structure in [`handlers.py`](src/read_site_updates/handlers.py).
 
 ## Local Development
 
-Run the package directly as a Python module:
+Run the package as a Python module:
 
 ```bash
 uv run python -m read_site_updates
@@ -54,7 +54,8 @@ uv run pytest
 Run Ruff:
 
 ```bash
-uv run ruff check .
+uv run ruff check . # Check for lint issues without fixing
+uv run ruff format . # Auto-format code
 ```
 
 ## Production Usage
@@ -89,8 +90,7 @@ Copy its compiled output into a separate directory, with `.env` and `data/`.
 
 ### 2. Schedule the Task
 
-Run the module periodically with a scheduler, such as Task Scheduler on Windows,
-Cron on Linux, or a CI workflow.
+WIP
 
 ## Licensing
 
