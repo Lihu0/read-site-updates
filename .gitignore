@@ -18,5 +18,10 @@ wheels/
 .env.*
 !.env.example
 
+# Logs
+logs/
+.log
+.log.*
+
 # Scraping data
 data/

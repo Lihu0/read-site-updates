@@ -1,5 +1,6 @@
 import hashlib
 import json
+import logging
 from pathlib import Path
 
 from deepdiff import DeepDiff
@@ -7,6 +8,8 @@ from deepdiff import DeepDiff
 from .paths import BASE_DIR
 
 DATA_DIR = BASE_DIR / "data"
+
+logger = logging.getLogger(__name__)
 
 
 def _state_file_for_url(url: str) -> Path:
@@ -22,7 +25,14 @@ def diff_data(new_data: dict[str, dict]) -> dict[str, DeepDiff]:
 
         try:
             old_url_data = json.loads(state_file.read_text(encoding="utf-8"))
-        except (json.JSONDecodeError, FileNotFoundError):
+        except FileNotFoundError:
+            logger.debug("Skipping diff for %s: no previous state found", url)
+            continue
+        except json.JSONDecodeError as e:
+            logger.warning("Failed to parse state file %s: %s", state_file, e)
+            continue
+        except OSError as e:
+            logger.warning("Failed to read state file %s: %s", state_file, e)
             continue
 
         diff = DeepDiff(
