@@ -2,9 +2,11 @@ import asyncio
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
+from playwright.async_api import Browser, Page
 from playwright.async_api import Error as PlaywrightError
 
 from read_site_updates import scraper
+from read_site_updates.handlers import Handler
 
 
 @pytest.fixture
@@ -12,7 +14,7 @@ def mock_browser():
     return MagicMock()
 
 
-async def _test_handler(page) -> dict:
+async def _test_handler(page: Page) -> dict:
     return {"html": await page.content()}
 
 
@@ -45,7 +47,7 @@ async def test_scrape_many_success(mock_browser):
     mock_page.content.return_value = "<h1>Test Content</h1>"
     mock_browser.new_page = AsyncMock(return_value=mock_page)
 
-    handlers = {
+    handlers: dict[str, Handler] = {
         "https://example.com": _test_handler,
         "https://example.org": _test_handler,
     }
@@ -83,12 +85,19 @@ async def test_scrape_many_rejects_invalid_concurrency(
 
 
 @pytest.mark.asyncio
-async def test_scrape_many_respects_concurrency_limit(mock_browser):
+async def test_scrape_many_respects_concurrency_limit(
+    mock_browser,
+    monkeypatch,
+):
     concurrency = 2
     active = 0
     max_active = 0
 
-    async def _fake_scrape_site(mock_browser, url, handler):
+    async def _fake_scrape_site(
+        browser: Browser,
+        url: str,
+        handler: Handler,
+    ) -> dict:
         nonlocal active, max_active
 
         active += 1
@@ -100,44 +109,57 @@ async def test_scrape_many_respects_concurrency_limit(mock_browser):
         finally:
             active -= 1
 
-    handlers = {f"https://example{i}.com": _test_handler for i in range(6)}
+    handlers: dict[str, Handler] = {
+        f"https://example{i}.com": _test_handler for i in range(6)
+    }
 
-    original = scraper.scrape_site
-    scraper.scrape_site = _fake_scrape_site
+    monkeypatch.setattr(
+        scraper,
+        "scrape_site",
+        _fake_scrape_site,
+    )
 
-    try:
-        results = await scraper.scrape_many(
-            mock_browser,
-            handlers,
-            concurrency=concurrency,
-        )
-    finally:
-        scraper.scrape_site = original
+    results = await scraper.scrape_many(
+        mock_browser,
+        handlers,
+        concurrency=concurrency,
+    )
 
     assert len(results) == 6
     assert max_active == concurrency
 
 
 @pytest.mark.asyncio
-async def test_scrape_many_skips_failed_urls(mock_browser, caplog):
-    async def _fake_scrape_site(mock_browser, url, handler):
+async def test_scrape_many_skips_failed_urls(
+    mock_browser,
+    caplog,
+    monkeypatch,
+):
+    async def _fake_scrape_site(
+        browser: Browser,
+        url: str,
+        handler: Handler,
+    ) -> dict:
         if url == "https://bad.example":
             raise PlaywrightError("navigation failed")
+
         return {"html": "<h1>Test Content</h1>"}
 
-    original = scraper.scrape_site
-    scraper.scrape_site = _fake_scrape_site
+    monkeypatch.setattr(
+        scraper,
+        "scrape_site",
+        _fake_scrape_site,
+    )
 
-    try:
-        results = await scraper.scrape_many(
-            mock_browser,
-            {
-                "https://good.example": _test_handler,
-                "https://bad.example": _test_handler,
-            },
-        )
-    finally:
-        scraper.scrape_site = original
+    handlers: dict[str, Handler] = {
+        "https://good.example": _test_handler,
+        "https://bad.example": _test_handler,
+    }
+
+    results = await scraper.scrape_many(
+        mock_browser,
+        handlers,
+    )
 
     assert results == {"https://good.example": {"html": "<h1>Test Content</h1>"}}
     assert "Failed to scrape https://bad.example" in caplog.text
