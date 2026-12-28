@@ -1,5 +1,6 @@
 import hashlib
 import json
+import logging
 
 from deepdiff import DeepDiff
 
@@ -69,6 +70,20 @@ def test_diff_data_skips_invalid_json(tmp_path, monkeypatch):
     diff = results.diff_data({url: new_data})
 
     assert url not in diff
+
+
+def test_diff_data_logs_invalid_json_with_file(tmp_path, monkeypatch, caplog):
+    monkeypatch.setattr(results, "DATA_DIR", tmp_path)
+
+    url = "https://example.com"
+    state_file = results._state_file_for_url(url)
+    state_file.write_text("{invalid json", encoding="utf-8")
+
+    with caplog.at_level(logging.WARNING):
+        diff = results.diff_data({url: {"title": "New title"}})
+
+    assert url not in diff
+    assert str(state_file) in caplog.text
 
 
 def test_save_data_creates_files(tmp_path, monkeypatch):

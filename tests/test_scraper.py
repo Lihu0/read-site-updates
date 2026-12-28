@@ -2,6 +2,7 @@ import asyncio
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
+from playwright.async_api import Error as PlaywrightError
 
 from read_site_updates import scraper
 
@@ -115,3 +116,28 @@ async def test_scrape_many_respects_concurrency_limit(mock_browser):
 
     assert len(results) == 6
     assert max_active == concurrency
+
+
+@pytest.mark.asyncio
+async def test_scrape_many_skips_failed_urls(mock_browser, caplog):
+    async def _fake_scrape_site(mock_browser, url, handler):
+        if url == "https://bad.example":
+            raise PlaywrightError("navigation failed")
+        return {"html": "<h1>Test Content</h1>"}
+
+    original = scraper.scrape_site
+    scraper.scrape_site = _fake_scrape_site
+
+    try:
+        results = await scraper.scrape_many(
+            mock_browser,
+            {
+                "https://good.example": _test_handler,
+                "https://bad.example": _test_handler,
+            },
+        )
+    finally:
+        scraper.scrape_site = original
+
+    assert results == {"https://good.example": {"html": "<h1>Test Content</h1>"}}
+    assert "Failed to scrape https://bad.example" in caplog.text
