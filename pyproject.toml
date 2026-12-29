@@ -5,7 +5,7 @@ description = "A Python script that monitors websites and sends email notificati
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
-    "css-inline>=0.28.0",
+    "css-inline>=1.0.3",
     "deepdiff>=9.3.0",
     "jinja2>=3.1.6",
     "playwright>=1.66.1",

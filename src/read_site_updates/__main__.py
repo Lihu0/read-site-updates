@@ -77,8 +77,7 @@ if __name__ == "__main__":
         inliner = css_inline.CSSInliner(
             resolve_css_variables=True,
             keep_classes=False,
-            apply_width_attributes=True,
-            apply_height_attributes=True,
+            css_to_attributes=True,
             minify_css=True,
         )
 
